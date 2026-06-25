@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coinbook.mapper.CategoryMapper">
+
+    <resultMap id="CategoryResultMap" type="com.coinbook.entity.Category">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="name" property="name"/>
+        <result column="icon" property="icon"/>
+        <result column="trans_type" property="transType"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="is_system" property="isSystem"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <select id="selectByUserAndType" resultMap="CategoryResultMap">
+        SELECT * FROM tb_category
+        WHERE (user_id = #{userId} OR is_system = 1)
+        <if test="transType != null">
+            AND trans_type = #{transType}
+        </if>
+        ORDER BY sort_order ASC
+    </select>
+
+</mapper>

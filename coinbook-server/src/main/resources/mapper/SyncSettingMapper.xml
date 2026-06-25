@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coinbook.mapper.SyncSettingMapper">
+
+    <resultMap id="SyncSettingResultMap" type="com.coinbook.entity.SyncSetting">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="sync_frequency" property="syncFrequency"/>
+        <result column="sync_day" property="syncDay"/>
+        <result column="sync_time" property="syncTime"/>
+        <result column="sync_transfer" property="syncTransfer"/>
+        <result column="sync_refund" property="syncRefund"/>
+        <result column="sync_redpacket" property="syncRedpacket"/>
+        <result column="sync_investment" property="syncInvestment"/>
+        <result column="auto_confirm" property="autoConfirm"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectByUserId" resultMap="SyncSettingResultMap">
+        SELECT * FROM tb_sync_setting
+        WHERE user_id = #{userId}
+        LIMIT 1
+    </select>
+
+</mapper>

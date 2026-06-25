@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coinbook.mapper.BillMapper">
+
+    <resultMap id="BillResultMap" type="com.coinbook.entity.Bill">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="account_id" property="accountId"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="amount" property="amount"/>
+        <result column="trans_type" property="transType"/>
+        <result column="trans_time" property="transTime"/>
+        <result column="merchant" property="merchant"/>
+        <result column="remark" property="remark"/>
+        <result column="source" property="source"/>
+        <result column="platform" property="platform"/>
+        <result column="ext_order_no" property="extOrderNo"/>
+        <result column="ext_trans_id" property="extTransId"/>
+        <result column="status" property="status"/>
+        <result column="sync_task_id" property="syncTaskId"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted_at" property="deletedAt"/>
+    </resultMap>
+
+    <select id="selectByExtOrderNo" resultMap="BillResultMap">
+        SELECT * FROM tb_bill
+        WHERE ext_order_no = #{extOrderNo}
+          AND user_id = #{userId}
+          AND deleted_at IS NULL
+        LIMIT 1
+    </select>
+
+    <select id="selectPageWithCondition" resultMap="BillResultMap">
+        SELECT * FROM tb_bill
+        <where>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="type != null">
+                AND trans_type = #{type}
+            </if>
+            <if test="categoryId != null">
+                AND category_id = #{categoryId}
+            </if>
+            <if test="startDate != null and startDate != ''">
+                AND trans_time &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND trans_time &lt;= #{endDate}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (merchant LIKE CONCAT('%', #{keyword}, '%') OR remark LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            AND deleted_at IS NULL
+        </where>
+        <if test="sortBy != null and sortBy != '' and sortOrder != null and sortOrder != ''">
+            ORDER BY ${sortBy} ${sortOrder}
+        </if>
+    </select>
+
+    <select id="selectMonthlyStats" resultType="java.util.HashMap">
+        SELECT trans_type, SUM(amount) as total, COUNT(*) as count
+        FROM tb_bill
+        WHERE user_id = #{userId}
+          AND trans_time BETWEEN #{startDate} AND #{endDate}
+          AND deleted_at IS NULL
+        GROUP BY trans_type
+    </select>
+
+    <select id="selectCategoryStats" resultType="java.util.HashMap">
+        SELECT c.name as categoryName, c.icon, SUM(b.amount) as total, COUNT(*) as count
+        FROM tb_bill b
+        JOIN tb_category c ON b.category_id = c.id
+        WHERE b.user_id = #{userId}
+          AND b.trans_type = #{transType}
+          AND b.trans_time BETWEEN #{startDate} AND #{endDate}
+          AND b.deleted_at IS NULL
+        GROUP BY b.category_id
+        ORDER BY total DESC
+    </select>
+
+</mapper>
